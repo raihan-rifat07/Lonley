@@ -148,7 +148,7 @@ The following screenshots showcase the different areas of the application.
   <img src="docs/screenshots/SongsPage.png" alt="LONELY Music Archive" width="100%" />
 </p>
 
-### Music Player
+### Request Songs
 
 <p align="center">
   <img src="docs/screenshots/RequestSongs.png" alt="LONELY Music Request" width="100%" />
@@ -160,19 +160,11 @@ The following screenshots showcase the different areas of the application.
   <img src="docs/screenshots/AdminDashboard.png" alt="LONELY Admin Dashboard" width="100%" />
 </p>
 
-### Mobile Experience
-
-<p align="center">
-  <img src="docs/screenshots/Mobile.png" alt="LONELY Mobile Experience" width="380" />
-</p>
-
 ### Interactive Preview
 
 <p align="center">
   <img src="docs/screenshots/README-Preview.gif" alt="LONELY Interactive Preview" width="100%" />
 </p>
-
--->
 
 ## Technology Stack
 
