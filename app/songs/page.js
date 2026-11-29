@@ -24,7 +24,6 @@ export default function SongsPage() {
     const q = searchQuery.toLowerCase().trim();
     if (!q) return true;
     return (
-      s.hindiTitle.toLowerCase().includes(q) ||
       s.englishTitle.toLowerCase().includes(q) ||
       s.artist.toLowerCase().includes(q) ||
       s.id.includes(q)
@@ -32,7 +31,7 @@ export default function SongsPage() {
   });
 
   return (
-    <div className="relative w-full min-h-screen bg-[#faf8db] text-black font-sans pb-32 sm:pb-36">
+    <div className="relative w-full min-h-screen bg-[#f4ead5] text-black font-sans pb-32 sm:pb-36">
       {/* Top Header Navigation (Mobile Responsive) */}
       <header className="relative z-20 w-full px-4 sm:px-8 md:px-10 pt-4 sm:pt-6 pb-3 text-black ">
         {/* Top Row: Clock + Listeners badge */}
@@ -106,17 +105,14 @@ export default function SongsPage() {
               सारे गाने
             </h1>
             <h2 className="text-xs sm:text-[13px] font-extrabold tracking-wider text-black uppercase mt-0.5">
-              THE SONGS WE USED TO SHARE
+              SONGS FOR THE QUIET HOURS
             </h2>
           </div>
 
-          {/* Nostalgic Intro Paragraphs */}
+          {/* Intro Paragraphs */}
           <div className="space-y-1 text-xs sm:text-[13px] leading-relaxed text-[#111111] font-normal">
             <p>
-              ये वो गाने हैं जो कभी एक फ़ोन से दूसरे फ़ोन तक Bluetooth के रास्ते पहुँचे थे
-            </p>
-            <p>
-              कुछ गाने यादों के लिए, कुछ late-night सुनने के लिए, और कुछ सिर्फ इसलिए क्योंकि “भाई ये वाला भेज ना ”
+              Some songs are for missing someone, some are for late-night loops, and some are just for sitting with the silence.
             </p>
           </div>
 
@@ -188,7 +184,7 @@ export default function SongsPage() {
                               : "font-semibold text-black/90 group-hover:text-black"
                           }`}
                         >
-                          {song.hindiTitle}
+                          {song.englishTitle}
                         </span>
 
                         {/* Floating Retro Disc Pointer on Hover */}
@@ -199,10 +195,6 @@ export default function SongsPage() {
                           </div>
                         )}
                       </div>
-
-                      <p className="text-[9px] sm:text-[11px] text-black/60 truncate font-sans">
-                        {song.englishTitle}
-                      </p>
                     </div>
 
                     {/* Right: Artist Name */}
