@@ -64,12 +64,7 @@ const fragmentShader = `
     float wave = sin(dist * 38.0 - uTime * 4.0);
     float ripple = wave * exp(-dist * 9.0);
 
-    float strength = 1.0 - smoothstep(
-      0.0,
-      0.65,
-      dist
-    );
-
+    float strength = 1.0 - smoothstep(0.0, 0.65, dist);
     float distortion = ripple * strength * 0.025;
 
     float n = noise(uv * 7.0 + uTime * 0.15);
@@ -79,10 +74,7 @@ const fragmentShader = `
       distortion * 0.7
     );
 
-    displacement += vec2(
-      n * 0.002,
-      n * 0.002
-    ) * strength;
+    displacement += vec2(n * 0.002) * strength;
 
     uv += displacement * uHover;
 
@@ -92,7 +84,6 @@ const fragmentShader = `
     );
 
     float shine = exp(-dist * 7.0) * uHover * 0.12;
-
     color.rgb += shine;
 
     gl_FragColor = color;
@@ -101,10 +92,7 @@ const fragmentShader = `
 
 function LiquidImage({ src }) {
   const meshRef = useRef(null);
-
-  const mouseRef = useRef(
-    new THREE.Vector2(-2, -2)
-  );
+  const mouseRef = useRef(new THREE.Vector2(-2, -2));
 
   const texture = useTexture(src);
 
@@ -115,15 +103,14 @@ function LiquidImage({ src }) {
 
   const uniforms = useRef({
     uTexture: { value: texture },
-    uMouse: {
-      value: new THREE.Vector2(-2, -2),
-    },
-    uResolution: {
-      value: new THREE.Vector2(1, 1),
-    },
+    uMouse: { value: new THREE.Vector2(-2, -2) },
+    uResolution: { value: new THREE.Vector2(1, 1) },
     uTime: { value: 0 },
     uHover: { value: 0 },
   });
+
+  // Keep the shader texture in sync if the source changes.
+  uniforms.current.uTexture.value = texture;
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -139,13 +126,12 @@ function LiquidImage({ src }) {
 
     const target = mouseRef.current.x < -1 ? 0 : 1;
 
-    material.uniforms.uHover.value =
-      THREE.MathUtils.damp(
-        material.uniforms.uHover.value,
-        target,
-        5,
-        delta
-      );
+    material.uniforms.uHover.value = THREE.MathUtils.damp(
+      material.uniforms.uHover.value,
+      target,
+      5,
+      delta
+    );
 
     material.uniforms.uResolution.value.set(
       state.size.width,
@@ -158,10 +144,7 @@ function LiquidImage({ src }) {
       ref={meshRef}
       onPointerMove={(event) => {
         if (event.uv) {
-          mouseRef.current.set(
-            event.uv.x,
-            event.uv.y
-          );
+          mouseRef.current.set(event.uv.x, event.uv.y);
         }
       }}
       onPointerLeave={() => {
@@ -180,21 +163,15 @@ function LiquidImage({ src }) {
   );
 }
 
-function LoadingFallback() {
-  return (
-    <mesh>
-      <planeGeometry args={[2, 2]} />
-      <meshBasicMaterial color="#222222" />
-    </mesh>
-  );
-}
-
 export default function ShaderReveal({
   src,
+  fallbackSrc,
   className = "",
   style = {},
 }) {
   if (!src) return null;
+
+  const imageFallback = fallbackSrc || src;
 
   return (
     <div
@@ -202,12 +179,44 @@ export default function ShaderReveal({
       style={{
         position: "relative",
         width: "100%",
+        height: "100%",
+        minHeight: 1,
         aspectRatio: "1 / 1",
         overflow: "hidden",
         borderRadius: "inherit",
         ...style,
       }}
     >
+      {/* Reliable image layer: remains visible if WebGL fails. */}
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        onError={(event) => {
+          const image = event.currentTarget;
+
+          if (
+            imageFallback &&
+            image.src !== imageFallback &&
+            !image.dataset.fallbackUsed
+          ) {
+            image.dataset.fallbackUsed = "true";
+            image.src = imageFallback;
+          }
+        }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          display: "block",
+          objectFit: "cover",
+          objectPosition: "center",
+        }}
+      />
+
+      {/* Shader layer: enhancement only, not the only image source. */}
       <Canvas
         orthographic
         camera={{
@@ -217,11 +226,21 @@ export default function ShaderReveal({
         dpr={[1, 1.5]}
         gl={{
           antialias: true,
-          alpha: false,
+          alpha: true,
           powerPreference: "low-power",
         }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          background: "transparent",
+        }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+        }}
       >
-        <Suspense fallback={<LoadingFallback />}>
+        <Suspense fallback={null}>
           <LiquidImage src={src} />
         </Suspense>
       </Canvas>
