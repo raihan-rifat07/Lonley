@@ -18,9 +18,9 @@ export async function GET() {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { id, hindiTitle, englishTitle, artist, videoId, duration, thumbnail } = body;
+    const { id, englishTitle, artist, videoId, duration, thumbnail } = body;
 
-    if (!videoId || (!hindiTitle && !englishTitle)) {
+    if (!videoId || !englishTitle) {
       return NextResponse.json(
         { success: false, error: "YouTube Video ID and Song Title are required." },
         { status: 400 }
@@ -29,7 +29,6 @@ export async function POST(request) {
 
     const newSong = await addSong({
       id,
-      hindiTitle,
       englishTitle,
       artist,
       videoId,
@@ -50,7 +49,7 @@ export async function POST(request) {
 export async function PUT(request) {
   try {
     const body = await request.json();
-    const { id, newId, hindiTitle, englishTitle, artist, videoId, duration, thumbnail } = body;
+    const { id, newId, englishTitle, artist, videoId, duration, thumbnail } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -61,7 +60,6 @@ export async function PUT(request) {
 
     const updatedSong = await updateSong(id, {
       newId,
-      hindiTitle,
       englishTitle,
       artist,
       videoId,
