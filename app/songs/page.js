@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { Search, X, Play, Volume2, Disc, Music } from "lucide-react";
+import { ArrowUpRight, Disc3, Headphones, Music2, Play, Search, X } from "lucide-react";
 import Logo from "@/components/Logo";
 import { usePlayer } from "@/context/PlayerContext";
 
@@ -15,219 +16,151 @@ export default function SongsPage() {
     currentTimeStr,
     listenersCount,
   } = usePlayer();
-
   const [searchQuery, setSearchQuery] = useState("");
-  const [hoveredSongId, setHoveredSongId] = useState(null);
+  const [activeId, setActiveId] = useState(null);
 
-  // Filter songs by search query
-  const filteredSongs = songs.filter((s) => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      s.englishTitle.toLowerCase().includes(q) ||
-      s.artist.toLowerCase().includes(q) ||
-      s.id.includes(q)
+  const filteredSongs = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return songs;
+    return songs.filter((song) =>
+      [song.englishTitle, song.artist, song.id].some((value) =>
+        String(value || "").toLowerCase().includes(query)
+      )
     );
-  });
+  }, [songs, searchQuery]);
+
+  const activeSong = filteredSongs.find((song) => song.id === activeId);
+  const activeOriginalIndex = activeSong ? songs.findIndex((song) => song.id === activeSong.id) : -1;
+
+  const playSong = (song) => {
+    const index = songs.findIndex((item) => item.id === song.id);
+    if (index >= 0) playTrackByIndex(index);
+  };
 
   return (
-    <div className="relative w-full min-h-screen bg-[#f4ead5] text-black font-sans pb-32 sm:pb-36">
-      {/* Top Header Navigation (Mobile Responsive) */}
-      <header className="relative z-20 w-full px-4 sm:px-8 md:px-10 pt-4 sm:pt-6 pb-3 text-black ">
-        {/* Top Row: Clock + Listeners badge */}
-        <div className="flex items-center justify-between w-full">
-          {/* Clock */}
-          <div className="text-xs sm:text-sm font-semibold tracking-wider text-black/90 font-mono">
-            {currentTimeStr}
+    <main className="songs-page min-h-screen w-full overflow-hidden pb-36">
+      <header className="site-header relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-9 sm:py-7">
+        <div className="flex items-center gap-3">
+          <Link href="/" aria-label="LONELY home" className="brand-home"><Logo className="h-9 w-9" /></Link>
+          <div>
+            <p className="text-[11px] font-bold tracking-[0.22em]">LONELY ARCHIVE</p>
+            <p className="text-[10px] tracking-[0.12em] text-[var(--muted)]">SONGS FOR THE QUIET HOURS</p>
           </div>
-
-          {/* Listeners Badge */}
-          <div className="sm:absolute sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-extrabold text-black tracking-wider">
-            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#34c759] shrink-0 shadow-[0_0_6px_#34c759]" />
-            <span className="truncate">({listenersCount}) LISTENERS TUNED IN</span>
-          </div>
-
-          <div className="hidden sm:block w-12" />
         </div>
-
-        {/* Navigation Links Bar */}
-        <nav className="flex items-center justify-center sm:justify-end gap-5 sm:gap-8 text-[11px] sm:text-xs font-bold tracking-widest uppercase mt-3 sm:mt-0 sm:absolute sm:top-6 sm:right-8 md:right-10">
-          <Link
-            href="/songs"
-            className="text-black/70 hover:text-black transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            SPOTIFY
-          </Link>
-
-          <Link
-            href="/songs"
-            className="text-black/70 hover:text-black transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer font-bold"
-          >
-            SONGS
-          </Link>
-
-          <Link
-            href="/request"
-            className="text-black/70 hover:text-black transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            REQUEST A SONG
-          </Link>
-
-          <Link
-            href="/#about-section"
-            className="text-black/70 hover:text-black transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            ABOUT
-          </Link>
+        <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.13em] sm:text-xs">
+          <span className="live-dot" />
+          <span>{listenersCount} ALSO AWAKE</span>
+          <span className="mx-2 text-[var(--muted)]">·</span>
+          <span className="font-mono">{currentTimeStr}</span>
+        </div>
+        <nav className="flex w-full items-center justify-between gap-5 border-t border-[var(--line)] pt-4 text-[10px] font-bold tracking-[0.16em] sm:absolute sm:right-9 sm:top-7 sm:w-auto sm:border-0 sm:pt-0">
+          <Link href="/" className="nav-link">HOME</Link>
+          <Link href="/songs" className="nav-link nav-link-active">SONGS</Link>
+          <Link href="/request" className="nav-link">REQUEST A SONG</Link>
+          <Link href="/#about-section" className="nav-link">ABOUT</Link>
         </nav>
       </header>
 
-      {/* Main Content Area */}
-      <main className="relative px-4 sm:px-12 md:px-20 pt-6 sm:pt-12">
-        {/* Sticky Top-Left Brand Logo (Hidden on mobile, visible on tablet/desktop) */}
-        <div className="hidden sm:block absolute top-6 left-4 sm:top-12 sm:left-10 md:left-12 bottom-24 pointer-events-none">
-          <div className="sticky top-6 sm:top-12 pointer-events-auto">
-            <Link
-              href="/"
-              title="Return to Home"
-              className="w-7 h-7 sm:w-8.5 sm:h-8.5 rounded-full overflow-hidden flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer block select-none"
-            >
-              <Logo className="w-full h-full" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Centered Editorial Tracklist Container */}
-        <div className="max-w-[620px] sm:max-w-[660px] mx-auto text-left space-y-3.5 sm:space-y-4 pt-1">
-          {/* Header Title & Subtitle */}
-          <div>
-            <h1 className="text-sm sm:text-base font-black tracking-tight text-black uppercase">
-              सारे गाने
-            </h1>
-            <h2 className="text-xs sm:text-[13px] font-extrabold tracking-wider text-black uppercase mt-0.5">
-              SONGS FOR THE QUIET HOURS
-            </h2>
-          </div>
-
-          {/* Intro Paragraphs */}
-          <div className="space-y-1 text-xs sm:text-[13px] leading-relaxed text-[#111111] font-normal">
-            <p>
-              Some songs are for missing someone, some are for late-night loops, and some are just for sitting with the silence.
-            </p>
-          </div>
-
-          {/* Divider Line */}
-          <div className="border-t border-black/15 pt-2" />
-
-          {/* Search Bar */}
-          <div className="relative w-full">
-            <div className="relative flex items-center w-full">
-              <Search className="absolute left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-black/45 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search songs"
-                className="w-full bg-white/70 hover:bg-white focus:bg-white text-xs sm:text-sm text-black placeholder:text-black/40 pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 rounded-full border border-black/15 focus:outline-none focus:ring-1 focus:ring-black/30 transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 p-1 text-black/40 hover:text-black cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+      <section className="songs-intro px-5 pb-7 pt-7 sm:px-10 sm:pb-10 sm:pt-12">
+        <div className="mx-auto max-w-[1440px]">
+          <div className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="eyebrow mb-4">THE AFTER HOURS COLLECTION / 001—{String(songs.length).padStart(2, "0")}</motion.p>
+              <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65 }} className="archive-heading">THE <span>SONG</span><br className="hidden sm:block" /> ARCHIVE.</motion.h1>
+              <p className="mt-4 max-w-lg text-sm leading-6 text-[var(--muted)]">For the songs that stay after everyone leaves. Open a record, find your track, and let the night play on.</p>
+            </div>
+            <div className="w-full max-w-sm">
+              <label className="search-field">
+                <Search size={17} />
+                <input value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); setActiveId(null); }} placeholder="Search title, artist or number" aria-label="Search songs" />
+                {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search"><X size={16} /></button>}
+              </label>
+              <div className="mt-3 flex justify-between text-[10px] font-semibold tracking-[0.15em] text-[var(--muted)]">
+                <span>{filteredSongs.length} RECORDS FOUND</span>
+                <span>SCROLL TO EXPLORE ↓</span>
+              </div>
             </div>
           </div>
-
-          {/* Songs List */}
-          <div className="pt-1 space-y-0.5">
-            {filteredSongs.length > 0 ? (
-              filteredSongs.map((song) => {
-                const originalIndex = songs.findIndex((s) => s.id === song.id);
-                const isCurrentActive = originalIndex === currentTrackIndex;
-                const isHovered = hoveredSongId === song.id;
-
-                return (
-                  <div
-                    key={song.id}
-                    onClick={() => playTrackByIndex(originalIndex)}
-                    onMouseEnter={() => setHoveredSongId(song.id)}
-                    onMouseLeave={() => setHoveredSongId(null)}
-                    className={`group relative flex items-center justify-between py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg cursor-pointer transition-all duration-150 select-none ${
-                      isCurrentActive
-                        ? "bg-black/10 font-semibold"
-                        : "hover:bg-black/5 active:bg-black/10"
-                    }`}
-                  >
-                    {/* Left: Song Number / Play Status */}
-                    <div className="w-7 sm:w-12 text-[11px] sm:text-[13px] font-mono text-black/75 shrink-0 flex items-center">
-                      {isCurrentActive && isPlaying ? (
-                        <div className="flex items-center gap-1 text-black">
-                          <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-pulse" />
-                        </div>
-                      ) : isHovered ? (
-                        <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-black fill-black" />
-                      ) : (
-                        <span>{song.id}</span>
-                      )}
-                    </div>
-
-                    {/* Middle: Titles & Hover Vinyl / Cursor indicator */}
-                    <div className="flex-1 min-w-0 pr-2 sm:pr-3 relative">
-                      <div className="flex items-center gap-1.5 sm:gap-2">
-                        <span
-                          className={`text-xs sm:text-sm tracking-tight truncate ${
-                            isCurrentActive
-                              ? "font-bold text-black"
-                              : "font-semibold text-black/90 group-hover:text-black"
-                          }`}
-                        >
-                          {song.englishTitle}
-                        </span>
-
-                        {/* Floating Retro Disc Pointer on Hover */}
-                        {isHovered && (
-                          <div className="hidden sm:inline-flex items-center gap-1 animate-float pointer-events-none">
-                            <Disc className="w-3.5 h-3.5 text-black animate-spin-slow" />
-                            <Music className="w-2.5 h-2.5 text-black/80" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Right: Artist Name */}
-                    <div className="text-right text-[10px] sm:text-[13px] font-normal text-black/75 shrink-0 truncate max-w-[85px] xs:max-w-[110px] sm:max-w-[180px]">
-                      {song.artist}
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="text-center py-8 text-xs sm:text-sm text-black/60">
-                No songs found for &ldquo;{searchQuery}&rdquo;.
-                <Link
-                  href="/request"
-                  className="block mx-auto mt-2 text-xs font-bold text-black underline underline-offset-4 cursor-pointer"
-                >
-                  Request this song 📡
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* Bottom Prompt to Request Song */}
-          <div className="pt-4 sm:pt-6 text-center">
-            <Link
-              href="/request"
-              className="text-[11px] sm:text-xs font-semibold text-black/80 hover:text-black underline underline-offset-4 tracking-wider uppercase inline-block"
-            >
-              + CANT FIND YOUR NOSTALGIC SONG? REQUEST IT HERE
-            </Link>
-          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="archive-section px-4 pb-12 sm:px-8">
+        <div className="mx-auto max-w-[1600px]">
+          {filteredSongs.length ? (
+            <div className="archive-grid" data-active={activeId || "none"}>
+              {filteredSongs.map((song, index) => {
+                const originalIndex = songs.findIndex((item) => item.id === song.id);
+                const isCurrent = originalIndex === currentTrackIndex;
+                const isActive = activeId === song.id;
+                const image = song.thumbnail || `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
+                return (
+                  <motion.article
+                    key={song.id}
+                    layout
+                    initial={{ opacity: 0, y: 28 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, delay: Math.min(index * 0.025, 0.3) }}
+                    className={`archive-card ${isActive ? "archive-card-active" : ""} ${isCurrent ? "archive-card-playing" : ""}`}
+                    onClick={() => setActiveId(isActive ? null : song.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setActiveId(isActive ? null : song.id);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isActive}
+                    style={{ "--card-index": index }}
+                  >
+                    <div className="archive-card-image">
+                      <img src={image} alt={`${song.englishTitle} cover`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.opacity = "0"; }} />
+                      <div className="archive-image-shade" />
+                    </div>
+                    <div className="archive-card-vertical">
+                      <span className="archive-number">{song.id}</span>
+                      <span className="archive-vertical-title">{song.englishTitle}</span>
+                      <span className="archive-vertical-year">LONELY / RECORD</span>
+                    </div>
+                    <AnimatePresence initial={false}>
+                    {isActive && (
+                        <motion.div className="archive-card-detail" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.28 }}>
+                          <div className="archive-detail-top">
+                            <span>RECORD NO. {song.id}</span>
+                            <button type="button" onClick={(event) => { event.stopPropagation(); setActiveId(null); }} aria-label="Close record"><X size={17} /></button>
+                          </div>
+                          <div className="archive-detail-content">
+                            <div className="archive-detail-cover"><img src={image} alt="" loading="lazy" decoding="async" /></div>
+                            <div className="min-w-0">
+                              <p className="eyebrow">NOW IN THE ARCHIVE</p>
+                              <h2>{song.englishTitle}</h2>
+                              <p className="archive-artist">{song.artist}</p>
+                              <button type="button" className="archive-play-button" onClick={(event) => { event.stopPropagation(); playSong(song); }}>
+                                <Play size={14} fill="currentColor" /> {isCurrent && isPlaying ? "PLAYING NOW" : "PLAY THIS SONG"}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="archive-detail-bottom"><span><Disc3 size={14} /> {isCurrent ? "IN THE PLAYER" : "A QUIET-HOUR FAVORITE"}</span><span>{song.duration ? `${Math.floor(song.duration / 60)}:${String(song.duration % 60).padStart(2, "0")}` : "AUDIO"}</span></div>
+                        </motion.div>
+                    )}
+                    </AnimatePresence>
+                    {!isActive && <button type="button" className="archive-open" aria-label={`Open ${song.englishTitle}`} onClick={(event) => { event.stopPropagation(); setActiveId(song.id); }}><ArrowUpRight size={17} /></button>}
+                  </motion.article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="archive-empty"><Music2 size={28} /><p>Nothing found in this little archive.</p><Link href="/request">REQUEST THIS SONG <ArrowUpRight size={14} /></Link></div>
+          )}
+          <div className="archive-footer"><span>END OF THE CURRENT COLLECTION</span><span><Headphones size={14} /> KEEP THE NIGHT CLOSE</span></div>
+        </div>
+      </section>
+
+      <section className="songs-request-strip mx-5 mb-10 sm:mx-10">
+        <div><p className="eyebrow">MISSING SOMETHING?</p><h2>Some songs deserve a place here.</h2></div>
+        <Link href="/request">SEND A REQUEST <ArrowUpRight size={16} /></Link>
+      </section>
+      <div className="sr-only" aria-live="polite">{activeOriginalIndex >= 0 ? `Selected ${activeSong.englishTitle}` : "No song selected"}</div>
+    </main>
   );
 }
