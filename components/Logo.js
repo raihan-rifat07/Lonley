@@ -1,3 +1,5 @@
+// LONELY brand mark — a lone crescent moon over a single teardrop,
+// built from the brand palette (Forest Green / Hot Pink / Butter Cream).
 export default function Logo({ className = "w-8 h-8", ...props }) {
   return (
     <svg
@@ -7,14 +9,14 @@ export default function Logo({ className = "w-8 h-8", ...props }) {
       className={className}
       {...props}
     >
-      <rect width="40" height="40" rx="20" fill="black" />
+      <rect width="40" height="40" rx="20" fill="#1E3B2F" />
       <path
-        d="M16.5 18.625L20 15.125V16.75L16.75 20L20 23.25V24.75L16.5 21.25V27.125H15.875L12 23.25L15.25 20L12 16.75L15.875 12.875H16.5V18.625ZM13.75 23.3125L15.5625 25.125V21.5L13.75 23.3125ZM13.75 16.8125L15.5625 18.625V15L13.75 16.8125Z"
-        fill="#FDFFDF"
+        d="M24.2 11.8c-4.9.9-8.6 5.2-8.6 10.4 0 5.8 4.7 10.6 10.6 10.6 1.9 0 3.6-.5 5.2-1.4-2-.1-3.9-.9-5.4-2.4-3.9-3.9-3.9-10.2 0-14.1.6-.6 1.3-1.1 2-1.5-1.2-.7-2.5-1.2-3.8-1.6z"
+        fill="#F4EAD5"
       />
       <path
-        d="M23.5 18.625L20 15.125V16.75L23.25 20L20 23.25V24.75L23.5 21.25V27.125H24.125L28 23.25L24.75 20L28 16.75L24.125 12.875H23.5V18.625ZM26.25 23.3125L24.4375 25.125V21.5L26.25 23.3125ZM26.25 16.8125L24.4375 18.625V15L26.25 16.8125Z"
-        fill="#FDFFDF"
+        d="M14 24.2c1.9 0 3.5 1.5 3.5 3.5 0 1.6-2.4 4.3-3.1 5.1-.2.2-.6.2-.8 0-.7-.8-3.1-3.5-3.1-5.1 0-2 1.5-3.5 3.5-3.5z"
+        fill="#FF3EA5"
       />
     </svg>
   );
