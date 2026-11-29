@@ -54,32 +54,25 @@ const fragmentShader = `
     vec2 uv = vUv;
 
     vec2 aspect = vec2(
-      uResolution.x / uResolution.y,
+      uResolution.x / max(uResolution.y, 1.0),
       1.0
     );
 
-    vec2 mouse = uMouse;
-    vec2 delta = (uv - mouse) * aspect;
-
+    vec2 delta = (uv - uMouse) * aspect;
     float dist = length(delta);
 
-    float wave = sin(
-      dist * 38.0 - uTime * 4.0
-    );
-
+    float wave = sin(dist * 38.0 - uTime * 4.0);
     float ripple = wave * exp(-dist * 9.0);
 
-    float strength = smoothstep(
-      0.65,
+    float strength = 1.0 - smoothstep(
       0.0,
+      0.65,
       dist
     );
 
     float distortion = ripple * strength * 0.025;
 
-    float n = noise(
-      uv * 7.0 + uTime * 0.15
-    );
+    float n = noise(uv * 7.0 + uTime * 0.15);
 
     vec2 displacement = vec2(
       distortion,
@@ -98,9 +91,7 @@ const fragmentShader = `
       clamp(uv, 0.001, 0.999)
     );
 
-    float shine = exp(-dist * 7.0)
-      * uHover
-      * 0.12;
+    float shine = exp(-dist * 7.0) * uHover * 0.12;
 
     color.rgb += shine;
 
@@ -109,7 +100,8 @@ const fragmentShader = `
 `;
 
 function LiquidImage({ src }) {
-  const meshRef = useRef();
+  const meshRef = useRef(null);
+
   const mouseRef = useRef(
     new THREE.Vector2(-2, -2)
   );
@@ -123,8 +115,12 @@ function LiquidImage({ src }) {
 
   const uniforms = useRef({
     uTexture: { value: texture },
-    uMouse: { value: new THREE.Vector2(-2, -2) },
-    uResolution: { value: new THREE.Vector2(1, 1) },
+    uMouse: {
+      value: new THREE.Vector2(-2, -2),
+    },
+    uResolution: {
+      value: new THREE.Vector2(1, 1),
+    },
     uTime: { value: 0 },
     uHover: { value: 0 },
   });
@@ -143,12 +139,13 @@ function LiquidImage({ src }) {
 
     const target = mouseRef.current.x < -1 ? 0 : 1;
 
-    material.uniforms.uHover.value = THREE.MathUtils.damp(
-      material.uniforms.uHover.value,
-      target,
-      5,
-      delta
-    );
+    material.uniforms.uHover.value =
+      THREE.MathUtils.damp(
+        material.uniforms.uHover.value,
+        target,
+        5,
+        delta
+      );
 
     material.uniforms.uResolution.value.set(
       state.size.width,
@@ -177,6 +174,7 @@ function LiquidImage({ src }) {
         uniforms={uniforms.current}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
+        transparent={false}
       />
     </mesh>
   );
