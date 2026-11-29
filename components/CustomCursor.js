@@ -287,7 +287,7 @@ export default function CustomCursor() {
               {/* Vinyl Specular Shine */}
               <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent opacity-75 pointer-events-none" />
               {/* Center Vinyl Label */}
-              <div className="w-2.5 h-2.5 rounded-full bg-[#faf8db] border border-black/40 flex items-center justify-center z-10">
+              <div className="w-2.5 h-2.5 rounded-full bg-[#f4ead5] border border-black/40 flex items-center justify-center z-10">
                 <div className="w-1 h-1 rounded-full bg-black" />
               </div>
             </div>
