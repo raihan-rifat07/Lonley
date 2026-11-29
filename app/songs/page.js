@@ -62,7 +62,6 @@ export default function SongsPage() {
 
   return (
     <main className="songs-page min-h-screen w-full overflow-hidden pb-36">
-
       {/* HEADER */}
       <header className="site-header relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-9 sm:py-7">
         <div className="flex items-center gap-3">
@@ -87,16 +86,11 @@ export default function SongsPage() {
 
         <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.13em] sm:text-xs">
           <span className="live-dot" />
-
           <span>{listenersCount} ALSO AWAKE</span>
 
-          <span className="mx-2 text-[var(--muted)]">
-            ·
-          </span>
+          <span className="mx-2 text-[var(--muted)]">·</span>
 
-          <span className="font-mono">
-            {currentTimeStr}
-          </span>
+          <span className="font-mono">{currentTimeStr}</span>
         </div>
 
         <nav className="flex w-full items-center justify-between gap-5 border-t border-[var(--line)] pt-4 text-[10px] font-bold tracking-[0.16em] sm:absolute sm:right-9 sm:top-7 sm:w-auto sm:border-0 sm:pt-0">
@@ -115,10 +109,7 @@ export default function SongsPage() {
             REQUEST A SONG
           </Link>
 
-          <Link
-            href="/#about-section"
-            className="nav-link"
-          >
+          <Link href="/#about-section" className="nav-link">
             ABOUT
           </Link>
         </nav>
@@ -128,7 +119,6 @@ export default function SongsPage() {
       <section className="songs-intro px-5 pb-7 pt-7 sm:px-10 sm:pb-10 sm:pt-12">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
-
             <div className="max-w-2xl">
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
@@ -184,10 +174,7 @@ export default function SongsPage() {
               </label>
 
               <div className="mt-3 flex justify-between text-[10px] font-semibold tracking-[0.15em] text-[var(--muted)]">
-                <span>
-                  {filteredSongs.length} RECORDS FOUND
-                </span>
-
+                <span>{filteredSongs.length} RECORDS FOUND</span>
                 <span>SCROLL TO EXPLORE ↓</span>
               </div>
             </div>
@@ -198,7 +185,6 @@ export default function SongsPage() {
       {/* SONG ARCHIVE */}
       <section className="archive-section px-4 pb-12 sm:px-8">
         <div className="mx-auto max-w-[1600px]">
-
           {filteredSongs.length ? (
             <div
               className="archive-grid"
@@ -214,9 +200,23 @@ export default function SongsPage() {
 
                 const isActive = activeId === song.id;
 
+                // Support common thumbnail field names.
+                const fallbackImage = song.videoId
+                  ? `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`
+                  : "/images/logo.svg";
+
                 const image =
                   song.thumbnail ||
-                  `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
+                  song.thumbnailUrl ||
+                  song.cover ||
+                  song.coverImage ||
+                  song.image ||
+                  song.imageUrl ||
+                  song.artwork ||
+                  fallbackImage;
+
+                const secondaryImage =
+                  image !== fallbackImage ? fallbackImage : undefined;
 
                 return (
                   <motion.article
@@ -242,9 +242,7 @@ export default function SongsPage() {
                         event.key === " "
                       ) {
                         event.preventDefault();
-                        setActiveId(
-                          isActive ? null : song.id
-                        );
+                        setActiveId(isActive ? null : song.id);
                       }
                     }}
                     role="button"
@@ -252,11 +250,12 @@ export default function SongsPage() {
                     aria-expanded={isActive}
                     style={{ "--card-index": index }}
                   >
-
                     {/* LIQUID SHADER COVER */}
                     <div className="archive-card-image">
                       <ShaderReveal
+                        key={`archive-${song.id}-${image}`}
                         src={image}
+                        fallbackSrc={secondaryImage}
                         style={{
                           width: "100%",
                           height: "100%",
@@ -286,24 +285,13 @@ export default function SongsPage() {
                       {isActive && (
                         <motion.div
                           className="archive-card-detail"
-                          initial={{
-                            opacity: 0,
-                            x: 24,
-                          }}
-                          animate={{
-                            opacity: 1,
-                            x: 0,
-                          }}
-                          exit={{
-                            opacity: 0,
-                            x: 12,
-                          }}
+                          initial={{ opacity: 0, x: 24 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 12 }}
                           transition={{ duration: 0.28 }}
                         >
                           <div className="archive-detail-top">
-                            <span>
-                              RECORD NO. {song.id}
-                            </span>
+                            <span>RECORD NO. {song.id}</span>
 
                             <button
                               type="button"
@@ -318,11 +306,12 @@ export default function SongsPage() {
                           </div>
 
                           <div className="archive-detail-content">
-
-                            {/* DETAIL COVER WITH SHADER */}
+                            {/* DETAIL COVER */}
                             <div className="archive-detail-cover">
                               <ShaderReveal
+                                key={`detail-${song.id}-${image}`}
                                 src={image}
+                                fallbackSrc={secondaryImage}
                                 style={{
                                   width: "100%",
                                   height: "100%",
@@ -433,9 +422,7 @@ export default function SongsPage() {
         <div>
           <p className="eyebrow">MISSING SOMETHING?</p>
 
-          <h2>
-            Some songs deserve a place here.
-          </h2>
+          <h2>Some songs deserve a place here.</h2>
         </div>
 
         <Link href="/request">
