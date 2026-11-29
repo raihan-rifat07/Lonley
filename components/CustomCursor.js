@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 
 const BEATS_TRAIL = ["🎵", "🎶", "♩", "♪", "♫", "𝄞"];
-const CLICK_NOTES = ["🎵", "🎶", "💿", "✨", "🎼", "♩", "♪", "♫", "🎧", "📻"];
+const CLICK_NOTES = [
+  "🎵", "🎶", "💿", "✨", "🎼",
+  "♩", "♪", "♫", "🎧", "📻",
+];
 
 export default function CustomCursor() {
-  const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
@@ -19,6 +21,7 @@ export default function CustomCursor() {
   const particlesRef = useRef([]);
   const canvasRef = useRef(null);
   const animFrameId = useRef(null);
+  const isFinePointer = useRef(false);
 
   const spawnTrailParticle = (x, y) => {
     const randomChar =
@@ -60,9 +63,11 @@ export default function CustomCursor() {
 
     for (let i = 0; i < count; i++) {
       const angle =
-        (Math.PI * 2 * i) / count + (Math.random() * 0.3 - 0.15);
+        (Math.PI * 2 * i) / count +
+        (Math.random() * 0.3 - 0.15);
 
       const speed = 2.4 + Math.random() * 3.2;
+
       const char =
         CLICK_NOTES[Math.floor(Math.random() * CLICK_NOTES.length)];
 
@@ -86,33 +91,44 @@ export default function CustomCursor() {
   };
 
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const mediaQuery = window.matchMedia("(pointer: fine)");
 
-    setEnabled(true);
+    if (!mediaQuery.matches) return;
 
-    // Hide the native cursor while the custom cursor is active.
-    document.documentElement.classList.add("has-custom-cursor");
+    isFinePointer.current = true;
+
+    const activateCustomCursor = () => {
+      if (!document.documentElement.classList.contains("has-custom-cursor")) {
+        document.documentElement.classList.add("has-custom-cursor");
+      }
+    };
+
+    const deactivateCustomCursor = () => {
+      document.documentElement.classList.remove("has-custom-cursor");
+      visibleRef.current = false;
+      setVisible(false);
+      setIsClicking(false);
+      setIsHovering(false);
+    };
 
     const showCursor = () => {
+      activateCustomCursor();
+
       if (!visibleRef.current) {
         visibleRef.current = true;
         setVisible(true);
       }
     };
 
-    const hideCursor = () => {
-      visibleRef.current = false;
-      setVisible(false);
-      setIsClicking(false);
-    };
-
     const handleMouseMove = (event) => {
       const { clientX: x, clientY: y } = event;
 
       mousePos.current = { x, y };
+
       showCursor();
 
       const target = event.target;
+
       const hovering =
         target instanceof Element &&
         Boolean(
@@ -126,13 +142,18 @@ export default function CustomCursor() {
       );
 
       const now = Date.now();
+
       const dx = x - lastTrailPos.current.x;
       const dy = y - lastTrailPos.current.y;
       const distanceSquared = dx * dx + dy * dy;
 
-      if (now - lastTrailTime.current > 150 && distanceSquared > 300) {
+      if (
+        now - lastTrailTime.current > 150 &&
+        distanceSquared > 300
+      ) {
         lastTrailTime.current = now;
         lastTrailPos.current = { x, y };
+
         spawnTrailParticle(x, y);
       }
     };
@@ -146,11 +167,24 @@ export default function CustomCursor() {
       setIsClicking(false);
     };
 
-    const handleMouseLeave = () => hideCursor();
-    const handleMouseEnter = () => showCursor();
+    const handleMouseLeave = (event) => {
+      if (!event.relatedTarget) {
+        deactivateCustomCursor();
+      }
+    };
+
+    const handleWindowBlur = () => {
+      deactivateCustomCursor();
+    };
+
+    const handleWindowFocus = () => {
+      // Native cursor remains visible until the next mouse movement.
+      deactivateCustomCursor();
+    };
 
     const resizeCanvas = () => {
       const canvas = canvasRef.current;
+
       if (!canvas) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -159,13 +193,14 @@ export default function CustomCursor() {
       canvas.height = Math.floor(window.innerHeight * dpr);
 
       const ctx = canvas.getContext("2d");
+
       if (ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
     };
 
     const animate = () => {
-      if (cursorRef.current) {
+      if (cursorRef.current && visibleRef.current) {
         cursorRef.current.style.transform =
           `translate3d(${mousePos.current.x}px, ${mousePos.current.y}px, 0)`;
       }
@@ -174,9 +209,18 @@ export default function CustomCursor() {
       const ctx = canvas?.getContext("2d");
 
       if (canvas && ctx) {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        ctx.clearRect(
+          0,
+          0,
+          window.innerWidth,
+          window.innerHeight
+        );
 
-        for (let i = particlesRef.current.length - 1; i >= 0; i--) {
+        for (
+          let i = particlesRef.current.length - 1;
+          i >= 0;
+          i--
+        ) {
           const particle = particlesRef.current[i];
 
           particle.x += particle.vx;
@@ -184,6 +228,7 @@ export default function CustomCursor() {
           particle.vy += particle.gravity || 0;
           particle.opacity -= particle.fadeRate || 0.024;
           particle.rotation += particle.vRot || 0;
+
           particle.scale = Math.max(
             0,
             particle.scale + (particle.vScale || 0)
@@ -195,10 +240,15 @@ export default function CustomCursor() {
           }
 
           ctx.save();
+
           ctx.translate(particle.x, particle.y);
           ctx.rotate(particle.rotation);
           ctx.scale(particle.scale, particle.scale);
-          ctx.globalAlpha = Math.max(0, Math.min(1, particle.opacity));
+
+          ctx.globalAlpha = Math.max(
+            0,
+            Math.min(1, particle.opacity)
+          );
 
           if (particle.type === "text") {
             ctx.font = `${particle.size}px sans-serif`;
@@ -207,10 +257,21 @@ export default function CustomCursor() {
             ctx.fillText(particle.char, 0, 0);
           } else if (particle.type === "ring") {
             ctx.beginPath();
-            ctx.arc(0, 0, particle.radius, 0, Math.PI * 2);
-            ctx.strokeStyle = particle.color || "rgba(255,255,255,0.8)";
+
+            ctx.arc(
+              0,
+              0,
+              particle.radius,
+              0,
+              Math.PI * 2
+            );
+
+            ctx.strokeStyle =
+              particle.color || "rgba(255,255,255,0.8)";
+
             ctx.lineWidth = particle.lineWidth || 1.5;
             ctx.stroke();
+
             particle.radius += particle.vRadius || 3.5;
           }
 
@@ -223,12 +284,24 @@ export default function CustomCursor() {
 
     resizeCanvas();
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mousedown", handleMouseDown, { passive: true });
-    window.addEventListener("mouseup", handleMouseUp, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, {
+      passive: true,
+    });
+
+    window.addEventListener("mousedown", handleMouseDown, {
+      passive: true,
+    });
+
+    window.addEventListener("mouseup", handleMouseUp, {
+      passive: true,
+    });
+
     window.addEventListener("resize", resizeCanvas);
+
+    window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("focus", handleWindowFocus);
+
     document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
 
     animFrameId.current = requestAnimationFrame(animate);
 
@@ -237,8 +310,11 @@ export default function CustomCursor() {
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       window.removeEventListener("resize", resizeCanvas);
+
+      window.removeEventListener("blur", handleWindowBlur);
+      window.removeEventListener("focus", handleWindowFocus);
+
       document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
 
       document.documentElement.classList.remove("has-custom-cursor");
 
@@ -247,10 +323,9 @@ export default function CustomCursor() {
       }
 
       particlesRef.current = [];
+      visibleRef.current = false;
     };
   }, []);
-
-  if (!enabled) return null;
 
   return (
     <>
