@@ -55,6 +55,11 @@
 :root {
   --background: #000000;
   --foreground: #ffffff;
+
+  /* LONELY brand palette */
+  --color-accent: #ff3ea5;   /* Hot Pink — 10% accent */
+  --color-main: #f4ead5;     /* Butter Cream — 60% main */
+  --color-second: #1e3b2f;   /* Forest Green — 30% second */
 }
 
 *, ::before, ::after {
