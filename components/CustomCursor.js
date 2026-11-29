@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const BEATS_TRAIL = ["🎵", "🎶", "♩", "♪", "♫", "𝄞"];
 const CLICK_NOTES = ["🎵", "🎶", "💿", "✨", "🎼", "♩", "♪", "♫", "🎧", "📻"];
@@ -14,50 +14,117 @@ export default function CustomCursor() {
   const mousePos = useRef({ x: -100, y: -100 });
   const lastTrailPos = useRef({ x: -100, y: -100 });
   const cursorRef = useRef(null);
+  const canvasRef = useRef(null);
+
   const lastTrailTime = useRef(0);
   const particlesRef = useRef([]);
-  const canvasRef = useRef(null);
   const animFrameId = useRef(null);
+  const visibleRef = useRef(false);
 
   useEffect(() => {
-    // Only enable custom cursor on devices with fine pointer (mouse/trackpad)
     const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+
     if (!isFinePointer) return;
 
     setEnabled(true);
 
-    const handleMouseMove = (e) => {
-      mousePos.current = { x: e.clientX, y: e.clientY };
-      if (!visible) setVisible(true);
+    const spawnTrailParticle = (x, y) => {
+      const char =
+        BEATS_TRAIL[Math.floor(Math.random() * BEATS_TRAIL.length)];
 
-      // Check if hovering interactive element
-      const target = e.target;
-      if (
-        target &&
-        (target.tagName === "A" ||
-          target.tagName === "BUTTON" ||
-          target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.closest("button") ||
-          target.closest("a") ||
-          target.getAttribute("role") === "button" ||
-          target.classList.contains("cursor-pointer"))
-      ) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
+      particlesRef.current.push({
+        type: "text",
+        char,
+        x: x + 24 + (Math.random() * 6 - 3),
+        y: y + 26 + (Math.random() * 6 - 3),
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: -0.7 - Math.random() * 0.7,
+        opacity: 0.6,
+        fadeRate: 0.026,
+        size: 13 + Math.floor(Math.random() * 3),
+        rotation: (Math.random() - 0.5) * 0.2,
+        vRot: (Math.random() - 0.5) * 0.02,
+        scale: 1,
+        vScale: -0.012,
+      });
+    };
+
+    const spawnClickBurst = (x, y) => {
+      particlesRef.current.push({
+        type: "ring",
+        x: x + 6,
+        y: y + 6,
+        vx: 0,
+        vy: 0,
+        radius: 4,
+        vRadius: 4,
+        opacity: 0.9,
+        fadeRate: 0.035,
+        color: "#ffffff",
+        lineWidth: 2,
+      });
+
+      const count = 9;
+
+      for (let i = 0; i < count; i++) {
+        const angle =
+          (Math.PI * 2 * i) / count + (Math.random() * 0.3 - 0.15);
+
+        const speed = 2.4 + Math.random() * 3.2;
+        const char =
+          CLICK_NOTES[Math.floor(Math.random() * CLICK_NOTES.length)];
+
+        particlesRef.current.push({
+          type: "text",
+          char,
+          x: x + 8,
+          y: y + 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          gravity: 0.06,
+          opacity: 1,
+          fadeRate: 0.022,
+          size: 14 + Math.floor(Math.random() * 8),
+          rotation: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.12,
+          scale: 1,
+          vScale: -0.008,
+        });
+      }
+    };
+
+    const handleMouseMove = (e) => {
+      const { clientX: x, clientY: y } = e;
+
+      mousePos.current = { x, y };
+
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
       }
 
-      // Spawn soft, subtle music beats trail behind the CD
+      const target = e.target;
+
+      const hovering =
+        target instanceof Element &&
+        !!target.closest(
+          'a, button, input, textarea, select, [role="button"], .cursor-pointer'
+        );
+
+      setIsHovering((previous) =>
+        previous === hovering ? previous : hovering
+      );
+
       const now = Date.now();
-      const dx = e.clientX - lastTrailPos.current.x;
-      const dy = e.clientY - lastTrailPos.current.y;
+
+      const dx = x - lastTrailPos.current.x;
+      const dy = y - lastTrailPos.current.y;
       const distSq = dx * dx + dy * dy;
 
       if (now - lastTrailTime.current > 150 && distSq > 300) {
         lastTrailTime.current = now;
-        lastTrailPos.current = { x: e.clientX, y: e.clientY };
-        spawnTrailParticle(e.clientX, e.clientY);
+        lastTrailPos.current = { x, y };
+        spawnTrailParticle(x, y);
       }
     };
 
@@ -71,43 +138,68 @@ export default function CustomCursor() {
     };
 
     const handleMouseLeave = () => {
+      visibleRef.current = false;
       setVisible(false);
     };
 
     const handleMouseEnter = () => {
+      visibleRef.current = true;
       setVisible(true);
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mousedown", handleMouseDown, { passive: true });
-    window.addEventListener("mouseup", handleMouseUp, { passive: true });
+    const handleResize = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, {
+      passive: true,
+    });
+
+    window.addEventListener("mousedown", handleMouseDown, {
+      passive: true,
+    });
+
+    window.addEventListener("mouseup", handleMouseUp, {
+      passive: true,
+    });
+
+    window.addEventListener("blur", handleMouseLeave);
+    window.addEventListener("focus", handleMouseEnter);
+
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
 
-    // Canvas resize setup
-    const handleResize = () => {
-      if (canvasRef.current) {
-        canvasRef.current.width = window.innerWidth;
-        canvasRef.current.height = window.innerHeight;
-      }
-    };
-    handleResize();
     window.addEventListener("resize", handleResize);
 
-    // Main animation loop for 60fps tracking & canvas particles
+    handleResize();
+
     const animate = () => {
       if (cursorRef.current) {
-        cursorRef.current.style.transform = `translate3d(${mousePos.current.x}px, ${mousePos.current.y}px, 0)`;
+        cursorRef.current.style.transform =
+          `translate3d(${mousePos.current.x}px, ${mousePos.current.y}px, 0)`;
       }
 
-      // Render canvas particles
       const canvas = canvasRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const ctx = canvas?.getContext("2d");
+
+      if (ctx) {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
         for (let i = particlesRef.current.length - 1; i >= 0; i--) {
           const p = particlesRef.current[i];
+
           p.x += p.vx;
           p.y += p.vy;
           p.vy += p.gravity || 0;
@@ -121,9 +213,11 @@ export default function CustomCursor() {
           }
 
           ctx.save();
+
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rotation);
           ctx.scale(p.scale, p.scale);
+
           ctx.globalAlpha = Math.max(0, Math.min(1, p.opacity));
 
           if (p.type === "text") {
@@ -131,12 +225,15 @@ export default function CustomCursor() {
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(p.char, 0, 0);
-          } else if (p.type === "ring") {
+          }
+
+          if (p.type === "ring") {
             ctx.beginPath();
             ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
             ctx.strokeStyle = p.color || "rgba(255,255,255,0.8)";
             ctx.lineWidth = p.lineWidth || 1.5;
             ctx.stroke();
+
             p.radius += p.vRadius || 3.5;
           }
 
@@ -153,88 +250,36 @@ export default function CustomCursor() {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
+
+      window.removeEventListener("blur", handleMouseLeave);
+      window.removeEventListener("focus", handleMouseEnter);
+
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
+
       window.removeEventListener("resize", handleResize);
-      if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
+
+      if (animFrameId.current) {
+        cancelAnimationFrame(animFrameId.current);
+      }
+
+      particlesRef.current = [];
     };
-  }, [visible]);
-
-  const spawnTrailParticle = (x, y) => {
-    // Spawns a gentle, soft music beat note behind the CD
-    const randomChar = BEATS_TRAIL[Math.floor(Math.random() * BEATS_TRAIL.length)];
-    particlesRef.current.push({
-      type: "text",
-      char: randomChar,
-      x: x + 24 + (Math.random() * 6 - 3),
-      y: y + 26 + (Math.random() * 6 - 3),
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: -0.7 - Math.random() * 0.7,
-      opacity: 0.6,
-      fadeRate: 0.026,
-      size: 13 + Math.floor(Math.random() * 3),
-      rotation: (Math.random() - 0.5) * 0.2,
-      vRot: (Math.random() - 0.5) * 0.02,
-      scale: 1,
-      vScale: -0.012,
-    });
-  };
-
-  const spawnClickBurst = (x, y) => {
-    // 1. Expanding sound wave ripple ring
-    particlesRef.current.push({
-      type: "ring",
-      x: x + 6,
-      y: y + 6,
-      vx: 0,
-      vy: 0,
-      radius: 4,
-      vRadius: 4,
-      opacity: 0.9,
-      fadeRate: 0.035,
-      color: "#ffffff",
-      lineWidth: 2,
-    });
-
-    // 2. Burst of musical notes and vinyl icons in 360 radial directions
-    const count = 9;
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.3 - 0.15);
-      const speed = 2.4 + Math.random() * 3.2;
-      const char = CLICK_NOTES[Math.floor(Math.random() * CLICK_NOTES.length)];
-
-      particlesRef.current.push({
-        type: "text",
-        char: char,
-        x: x + 8,
-        y: y + 8,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.8,
-        gravity: 0.06,
-        opacity: 1,
-        fadeRate: 0.022,
-        size: 14 + Math.floor(Math.random() * 8),
-        rotation: Math.random() * Math.PI,
-        vRot: (Math.random() - 0.5) * 0.12,
-        scale: 1,
-        vScale: -0.008,
-      });
-    }
-  };
+  }, []);
 
   if (!enabled) return null;
 
   return (
     <>
-      {/* Fullscreen Canvas for Soft Beats Trail & Click Burst Effect */}
       <canvas
         ref={canvasRef}
+        aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-[9998] select-none"
       />
 
-      {/* Main Custom Cursor (Clean Hand Pointer + Clean Rotating Vinyl CD, No Shadows, No Overlap) */}
       <div
         ref={cursorRef}
+        aria-hidden="true"
         className={`fixed top-0 left-0 pointer-events-none z-[9999] select-none transition-opacity duration-150 will-change-transform ${
           visible ? "opacity-100" : "opacity-0"
         }`}
@@ -244,14 +289,18 @@ export default function CustomCursor() {
       >
         <div
           className={`relative w-[50px] h-[50px] transition-transform duration-100 origin-top-left ${
-            isClicking ? "scale-90" : isHovering ? "scale-110" : "scale-100"
+            isClicking
+              ? "scale-90"
+              : isHovering
+                ? "scale-110"
+                : "scale-100"
           }`}
           style={{
             marginLeft: "-11px",
             marginTop: "-10px",
           }}
         >
-          {/* 1. Cartoon Hand Pointer Vector (Clean flat 2D vector, no shadow) */}
+          {/* Cartoon Hand Pointer */}
           <div className="absolute left-0 top-0 z-20 shrink-0">
             <svg
               width="36"
@@ -270,7 +319,7 @@ export default function CustomCursor() {
             </svg>
           </div>
 
-          {/* 2. Continuously Rotating Vinyl Record / CD (Cleanly placed at the side, no shadow) */}
+          {/* Rotating Vinyl CD */}
           <div
             className={`absolute left-[24px] top-[22px] z-10 shrink-0 ${
               isHovering ? "animate-spin" : "animate-spin-slow"
@@ -281,12 +330,11 @@ export default function CustomCursor() {
             }}
           >
             <div className="w-[22px] h-[22px] rounded-full bg-[#111111] border border-white/60 flex items-center justify-center relative overflow-hidden">
-              {/* Concentric Vinyl Grooves */}
               <div className="absolute inset-[2px] rounded-full border border-white/20" />
               <div className="absolute inset-[4px] rounded-full border border-white/10" />
-              {/* Vinyl Specular Shine */}
+
               <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent opacity-75 pointer-events-none" />
-              {/* Center Vinyl Label */}
+
               <div className="w-2.5 h-2.5 rounded-full bg-[#f4ead5] border border-black/40 flex items-center justify-center z-10">
                 <div className="w-1 h-1 rounded-full bg-black" />
               </div>
