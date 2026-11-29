@@ -9,7 +9,7 @@ This project started life as *Bluetooth Era* and has been rebranded end-to-end a
 ## ✨ Features
 
 - **Hero music player** — full-bleed background art, live clock, "listeners" counter, and a floating now-playing bar that persists across routes.
-- **Songs archive** (`/songs`) — searchable list of every track, click-to-play.
+- **Songs archive** (`/songs`) — Showorki-inspired expandable record archive, searchable tracks, and click-to-play.
 - **Request a song** (`/request`) — fans can submit a song + artist for the archive; requests land in the admin queue.
 - **Admin CMS** (`/admin`) — password-gated dashboard to add/edit/delete songs (with YouTube auto-fetch of title + thumbnail), and approve/reject/delete song requests.
 - **Toast notifications** — every create/update/delete/auth action in the app now surfaces a `sonner` toast instead of a browser `alert()` or a hand-rolled toast div.
@@ -37,7 +37,7 @@ These live as CSS variables in `app/globals.css`:
 
 **Logo** (`components/Logo.js` + `public/images/logo.svg`): a lone crescent moon (Butter Cream) on a Forest Green disc, with a single Hot Pink teardrop — the "lonely" mark. Swap the two `<path>` fills if you want to re-theme it later.
 
-**Background art**: `public/images/bg.png` — your cassette-tape / vinyl collage photo, used full-bleed behind the hero section with a Forest-Green-to-black gradient overlay (`app/page.js`) so the white logotype and nav stay legible.
+**Background art**: `public/images/bg.webp` — your cassette-tape / vinyl collage photo, used full-bleed behind the hero section with a Forest-Green-to-black gradient overlay (`app/page.js`) so the white logotype and nav stay legible.
 
 ---
 
@@ -75,7 +75,7 @@ toast.error("Something went wrong.");
 ## 🧹 What changed in this pass
 
 - **Rebrand**: every "Bluetooth Era" string (page titles, metadata, hero logotype, about page, songs/request/admin copy, default admin password, DB name, broadcast-channel name, `package.json` name) renamed to **LONELY**, with new sad/lonely-themed taglines and copy.
-- **Background image**: `public/images/bg.png` replaced with the uploaded cassette-tape photo.
+- **Background image**: `public/images/bg.webp` optimized and upscaled for the hero section.
 - **Logo**: redesigned from a Bluetooth-rune mark to a moon + teardrop mark, in the new brand palette. Favicon (`public/images/logo.svg`) updated to match.
 - **Color palette**: Hot Pink / Butter Cream / Forest Green applied across backgrounds, accents, badges, and the toast theme.
 - **Hindi title field removed**: `hindiTitle` has been deleted from the song data model everywhere — the admin "Add/Edit Song" form, the songs list, the search filters, the API route (`app/api/songs/route.js`), the storage layer (`lib/db.js`), and the seed data (`lib/songsData.js`). Songs are now identified purely by `englishTitle`.
@@ -120,8 +120,9 @@ lib/
 public/
   fonts/                    # PP Neue Montreal webfonts
   images/
-    bg.png                  # Hero background (cassette-tape photo)
+    bg.webp                 # Upscaled and optimized hero background
     logo.svg                 # Favicon / brand mark
+  og-image.jpg              # Social sharing preview
 ```
 
 ---
@@ -168,3 +169,23 @@ Open [http://localhost:3000](http://localhost:3000).
 ## 📜 License / Rights
 
 This is a fan-made nostalgia project. It doesn't claim ownership of any music, lyrics, artwork, or artist names referenced on the site — see the in-app **About** section (bottom of the home page) for the full rights/credits notice and contact details.
+
+
+## Motion and UI primitives
+
+The project includes Animate UI v2, Motion, Radix UI primitives, and a `components/ui` primitive layer. The Songs archive uses Motion for staggered card entrances and expandable record details. The primitive wrappers are ready for use throughout the app.
+
+After installing dependencies, animate the installed Radix-based primitives with:
+
+```bash
+npm install
+npx @animate-ui/cli@latest animate all
+```
+
+The same command is available as `npm run animate:ui`.
+
+Animate UI's CLI transforms primitives already present in `components/ui`; it does not generate every component automatically. The CLI requires Node.js 22.12 or later.
+
+## Social preview
+
+`public/og-image.jpg` is the 1200×630 Open Graph and Twitter preview. The root metadata in `app/layout.js` points to this image. Set `NEXT_PUBLIC_SITE_URL` in `.env` to the deployed site URL before publishing.
