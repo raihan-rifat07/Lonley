@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Disc, Music } from "lucide-react";
 import Logo from "@/components/Logo";
 import { usePlayer } from "@/context/PlayerContext";
 
@@ -32,10 +31,11 @@ export default function Home() {
         {/* Background Image */}
         <div className="absolute inset-0 w-full h-full">
           <Image
-            src="/images/bg.png"
+            src="/images/bg.webp"
             alt="LONELY — scattered mixtapes and old records"
             fill
             priority
+            quality={85}
             sizes="100vw"
             className="object-cover object-center"
           />
@@ -63,13 +63,6 @@ export default function Home() {
 
           {/* Navigation Links Bar (Cleanly centered & spaced on mobile & desktop) */}
           <nav className="flex items-center justify-center sm:justify-end gap-5 sm:gap-8 text-[11px] sm:text-xs font-bold tracking-widest uppercase mt-3 sm:mt-0 sm:absolute sm:top-6 sm:right-8 md:right-10">
-            <Link
-              href="/songs"
-              className="text-white/80 hover:text-white transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-            >
-              SPOTIFY
-            </Link>
-
             <Link
               href="/songs"
               className="text-white/80 hover:text-white transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
