@@ -142,8 +142,6 @@ The following screenshots showcase the different areas of the application.
   <img src="docs/screenshots/RequestPage.png" alt="LONELY Song Request Page" width="100%" />
 </p>
 
-<!-- Uncomment these sections after adding the corresponding screenshot files.
-
 ### Music Archive
 
 <p align="center">
