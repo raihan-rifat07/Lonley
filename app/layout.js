@@ -17,10 +17,18 @@ export const metadata = {
   },
   openGraph: {
     title: "LONELY — Songs For The Quiet Hours",
-    description: "A mixtape for empty rooms. Find the songs that stay after everyone leaves.",
+    description:
+      "A mixtape for empty rooms. Find the songs that stay after everyone leaves.",
     siteName: "LONELY",
     url: siteUrl,
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "LONELY — Songs For The Quiet Hours" }],
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "LONELY — Songs For The Quiet Hours",
+      },
+    ],
     locale: "en_US",
     type: "website",
   },
@@ -39,23 +47,59 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://i.ytimg.com" />
         <link rel="preconnect" href="https://www.youtube.com" />
       </head>
+
       <body className="min-h-full w-full bg-black text-white m-0 p-0">
+        {/* Gooey SVG filter */}
+        <svg
+          className="gooey-filter-defs"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <filter id="lonely-gooey">
+              <feGaussianBlur
+                in="SourceGraphic"
+                stdDeviation="7"
+                result="blur"
+              />
+              <feColorMatrix
+                in="blur"
+                mode="matrix"
+                values="
+                  1 0 0 0 0
+                  0 1 0 0 0
+                  0 0 1 0 0
+                  0 0 0 20 -9
+                "
+                result="goo"
+              />
+              <feBlend in="SourceGraphic" in2="goo" />
+            </filter>
+          </defs>
+        </svg>
+
         <AnimateUIProvider>
           <PlayerProvider>
             <CustomCursor />
+
             {children}
+
             <FloatingPlayer />
+
             <Toaster
               position="top-right"
               theme="dark"
               richColors
+              closeButton
+              className="gooey-toaster"
               toastOptions={{
+                className: "gooey-toast font-sans",
                 style: {
-                  background: "#1e3b2f",
+                  background: "rgba(20, 25, 22, 0.96)",
                   border: "1px solid rgba(244,234,213,0.18)",
                   color: "#f4ead5",
+                  backdropFilter: "blur(16px)",
                 },
-                className: "font-sans",
               }}
             />
           </PlayerProvider>
@@ -63,4 +107,3 @@ export default function RootLayout({ children }) {
       </body>
     </html>
   );
-}
