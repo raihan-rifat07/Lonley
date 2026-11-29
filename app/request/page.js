@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Disc, Music, CheckCircle2, Radio } from "lucide-react";
 import Logo from "@/components/Logo";
 import { usePlayer } from "@/context/PlayerContext";
@@ -31,15 +32,17 @@ export default function RequestSongPage() {
       if (data.success) {
         setTimeout(() => {
           setRequestStatus("success");
+          toast.success("Your song is on its way into the archive.");
         }, 1200);
       } else {
-        alert(data.error || "Failed to send request");
+        toast.error(data.error || "Failed to send request");
         setRequestStatus("idle");
       }
     } catch (err) {
       console.error(err);
       setTimeout(() => {
         setRequestStatus("success");
+        toast.success("Your song is on its way into the archive.");
       }, 1200);
     }
   };
@@ -50,7 +53,7 @@ export default function RequestSongPage() {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-[#faf8db] text-black font-sans pb-32 sm:pb-36 select-none sm:select-auto">
+    <div className="relative w-full min-h-screen bg-[#f4ead5] text-black font-sans pb-32 sm:pb-36 select-none sm:select-auto">
       {/* Top Header Navigation */}
       <header className="relative z-20 w-full px-4 sm:px-8 md:px-10 pt-4 sm:pt-6 pb-3 text-black">
         {/* Top Row: Clock + Listeners badge */}
@@ -127,7 +130,7 @@ export default function RequestSongPage() {
               कोई ऐसा गाना जो यहाँ होना चाहिए?
             </h2>
             <div className="text-xs sm:text-[13px] leading-relaxed text-black/80 font-normal mt-2 space-y-0.5">
-              <p>वो गाना जो कभी Bluetooth से दोस्त के फोन में भेजा था,</p>
+              <p>That one song you play when the room feels too quiet,</p>
               <p>या जिसे सुनते ही 2000s वाला पूरा दौर याद आ जाता है</p>
             </div>
           </div>
@@ -143,7 +146,7 @@ export default function RequestSongPage() {
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-black">
-                  Request Sent via Bluetooth! 📲
+                  Request Sent Into The Void! 💌
                 </h3>
                 <p className="text-xs sm:text-sm text-black/75 max-w-[320px] mx-auto mt-1">
                   तुम्हारा गाना अगली बार इस collection का हिस्सा हो सकता है!
@@ -173,10 +176,10 @@ export default function RequestSongPage() {
               </div>
               <div>
                 <h3 className="text-sm sm:text-base font-bold text-black animate-pulse">
-                  Transferring via Bluetooth... 📡
+                  Sending it out quietly... 📡
                 </h3>
                 <p className="text-xs text-black/65 mt-1">
-                  Sending song request to Bluetooth Era archive
+                  Sending your song request to the LONELY archive
                 </p>
               </div>
             </div>
@@ -249,7 +252,7 @@ export default function RequestSongPage() {
               <div className="flex justify-end pt-2 sm:pt-3">
                 <button
                   type="submit"
-                  className="bg-black text-[#faf8db] px-6 sm:px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-black/85 active:scale-95 transition-all shadow-md cursor-pointer"
+                  className="bg-black text-[#f4ead5] px-6 sm:px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-black/85 active:scale-95 transition-all shadow-md cursor-pointer"
                 >
                   SEND REQUEST
                 </button>
