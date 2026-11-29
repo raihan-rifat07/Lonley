@@ -151,7 +151,7 @@ The following screenshots showcase the different areas of the application.
 ### Music Player
 
 <p align="center">
-  <img src="docs/screenshots/Player.png" alt="LONELY Music Player" width="100%" />
+  <img src="docs/screenshots/RequestSongs.png" alt="LONELY Music Request" width="100%" />
 </p>
 
 ### Administration Dashboard
