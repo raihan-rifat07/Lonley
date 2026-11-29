@@ -1,10 +1,10 @@
 import "./globals.css";
 import "goey-toast/styles.css";
 
-import { GooeyToaster } from "goey-toast";
 import { PlayerProvider } from "@/context/PlayerContext";
 import FloatingPlayer from "@/components/FloatingPlayer";
 import CustomCursor from "@/components/CustomCursor";
+import GooeyToasterClient from "@/components/GooeyToasterClient";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
 
 const siteUrl =
@@ -14,6 +14,7 @@ export const metadata = {
   metadataBase: new URL(siteUrl),
 
   title: "LONELY | Songs For The Quiet Hours",
+
   description:
     "A sad-song archive for the nights you play one track on repeat.",
 
@@ -65,8 +66,7 @@ export default function RootLayout({ children }) {
 
             <FloatingPlayer />
 
-            {/* Actual Gooey Toast */}
-            <GooeyToaster position="top-right" />
+            <GooeyToasterClient />
           </PlayerProvider>
         </AnimateUIProvider>
       </body>
