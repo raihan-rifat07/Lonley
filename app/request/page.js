@@ -53,7 +53,7 @@ export default function RequestSongPage() {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-[#f4ead5] text-black font-sans pb-32 sm:pb-36 select-none sm:select-auto">
+    <div className="request-page relative w-full min-h-screen bg-[#f4ead5] text-black font-sans pb-32 sm:pb-36 select-none sm:select-auto">
       {/* Top Header Navigation */}
       <header className="relative z-20 w-full px-4 sm:px-8 md:px-10 pt-4 sm:pt-6 pb-3 text-black">
         {/* Top Row: Clock + Listeners badge */}
@@ -74,13 +74,6 @@ export default function RequestSongPage() {
 
         {/* Navigation Links Bar */}
         <nav className="flex items-center justify-center sm:justify-end gap-5 sm:gap-8 text-[11px] sm:text-xs font-bold tracking-widest uppercase mt-3 sm:mt-0 sm:absolute sm:top-6 sm:right-8 md:right-10">
-          <Link
-            href="/songs"
-            className="text-black/70 hover:text-black transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            SPOTIFY
-          </Link>
-
           <Link
             href="/songs"
             className="text-black/70 hover:text-black transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
