@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 
 function getExpectedPassword() {
-  return process.env.ADMIN_PASSWORD || "bluetooth2000";
+  return process.env.ADMIN_PASSWORD || "lonely2026";
 }
 
 function generateAuthToken(password) {
-  const secret = process.env.ADMIN_JWT_SECRET || "bluetooth_era_secret_2026";
+  const secret = process.env.ADMIN_JWT_SECRET || "lonely_archive_secret_2026";
   const hmac = crypto.createHmac("sha256", secret);
   hmac.update(password + "_session_salt");
   return hmac.digest("hex");
