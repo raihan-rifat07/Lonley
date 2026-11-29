@@ -250,7 +250,7 @@ export function PlayerProvider({ children }) {
     const randomOffset = Math.floor(Math.random() * 101);
 
     try {
-      const channel = new BroadcastChannel("bluetoothera_listeners_channel");
+      const channel = new BroadcastChannel("lonely_listeners_channel");
       const tabId = Math.random().toString(36).substring(7);
       const knownTabs = new Set([tabId]);
 
