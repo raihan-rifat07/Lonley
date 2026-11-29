@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import Logo from "@/components/Logo";
 import {
   Music,
@@ -45,7 +46,6 @@ export default function AdminPage() {
   const [modalMode, setModalMode] = useState("add"); // 'add' | 'edit'
   const [currentSongId, setCurrentSongId] = useState(null);
   const [songForm, setSongForm] = useState({
-    hindiTitle: "",
     englishTitle: "",
     artist: "",
     videoId: "",
@@ -59,12 +59,10 @@ export default function AdminPage() {
   // In-modal audio preview player state
   const [previewVideoId, setPreviewVideoId] = useState(null);
 
-  // Toast notifications
-  const [toast, setToast] = useState(null);
-
+  // Toast notifications (sonner)
   const showToast = (message, type = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3500);
+    if (type === "error") toast.error(message);
+    else toast.success(message);
   };
 
   // Verify server-side auth token on load
@@ -215,7 +213,6 @@ export default function AdminPage() {
     setSongForm({
       id: prefill?.id || suggestedId,
       newId: prefill?.id || suggestedId,
-      hindiTitle: prefill?.hindiTitle || prefill?.songName || "",
       englishTitle: prefill?.englishTitle || prefill?.songName || "",
       artist: prefill?.artist || "",
       videoId: prefill?.videoId || "",
@@ -234,7 +231,6 @@ export default function AdminPage() {
     setSongForm({
       id: song.id,
       newId: song.id,
-      hindiTitle: song.hindiTitle,
       englishTitle: song.englishTitle,
       artist: song.artist,
       videoId: song.videoId,
@@ -247,7 +243,7 @@ export default function AdminPage() {
   // Save Song (Add or Edit)
   const handleSaveSong = async (e) => {
     e.preventDefault();
-    if (!songForm.videoId || (!songForm.hindiTitle && !songForm.englishTitle)) {
+    if (!songForm.videoId || !songForm.englishTitle) {
       showToast("Song title and YouTube video ID are required", "error");
       return;
     }
@@ -343,7 +339,6 @@ export default function AdminPage() {
   const filteredSongs = songs.filter((s) => {
     const q = searchQuery.toLowerCase();
     return (
-      s.hindiTitle?.toLowerCase().includes(q) ||
       s.englishTitle?.toLowerCase().includes(q) ||
       s.artist?.toLowerCase().includes(q) ||
       s.id?.includes(q) ||
@@ -370,13 +365,13 @@ export default function AdminPage() {
   // 1. Password Lock Screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#faf8db] flex items-center justify-center p-4 font-sans text-black">
+      <div className="min-h-screen bg-[#f4ead5] flex items-center justify-center p-4 font-sans text-black">
         <div className="w-full max-w-md bg-white/80 backdrop-blur-md p-8 sm:p-10 rounded-3xl border border-black/15 shadow-xl text-center">
           <div className="flex justify-center mb-5">
             <Logo size={56} />
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight mb-1.5">
-            BLUETOOTH ERA · ADMIN CMS
+            LONELY · ADMIN CMS
           </h1>
           <p className="text-xs sm:text-sm text-black/60 mb-6">
             Enter the admin password to access the studio control room.
@@ -415,7 +410,7 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={isSubmittingAuth}
-              className="w-full bg-black text-[#faf8db] py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 active:scale-95 transition-all shadow-md cursor-pointer mt-2"
+              className="w-full bg-black text-[#f4ead5] py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 active:scale-95 transition-all shadow-md cursor-pointer mt-2"
             >
               {isSubmittingAuth ? "VERIFYING SECURITY..." : "UNLOCK STUDIO"}
             </button>
@@ -436,30 +431,17 @@ export default function AdminPage() {
 
   // 2. Authenticated Admin Dashboard
   return (
-    <div className="min-h-screen bg-[#faf8db] text-black font-sans pb-24">
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          className={`fixed top-6 right-6 z-[100] px-5 py-3 rounded-2xl shadow-xl font-medium text-sm transition-all animate-bounce ${
-            toast.type === "error"
-              ? "bg-red-600 text-white"
-              : "bg-black text-[#faf8db] border border-white/20"
-          }`}
-        >
-          {toast.message}
-        </div>
-      )}
-
+    <div className="min-h-screen bg-[#f4ead5] text-black font-sans pb-24">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-[#faf8db]/90 backdrop-blur-md border-b border-black/10 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-[#f4ead5]/90 backdrop-blur-md border-b border-black/10 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Logo size={36} />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="font-bold text-sm sm:text-base tracking-tight leading-none">
-                BLUETOOTH ERA
+                LONELY
               </h1>
-              <span className="bg-black text-[#faf8db] text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+              <span className="bg-black text-[#f4ead5] text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                 ADMIN CMS
               </span>
             </div>
@@ -546,7 +528,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("songs")}
               className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "songs"
-                  ? "bg-black text-[#faf8db] shadow-md"
+                  ? "bg-black text-[#f4ead5] shadow-md"
                   : "bg-white/60 text-black/70 hover:bg-white hover:text-black border border-black/10"
               }`}
             >
@@ -558,7 +540,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("requests")}
               className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 relative ${
                 activeTab === "requests"
-                  ? "bg-black text-[#faf8db] shadow-md"
+                  ? "bg-black text-[#f4ead5] shadow-md"
                   : "bg-white/60 text-black/70 hover:bg-white hover:text-black border border-black/10"
               }`}
             >
@@ -575,7 +557,7 @@ export default function AdminPage() {
           {activeTab === "songs" && (
             <button
               onClick={() => handleOpenAddModal()}
-              className="bg-black text-[#faf8db] hover:bg-black/85 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+              className="bg-black text-[#f4ead5] hover:bg-black/85 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Song</span>
@@ -648,10 +630,7 @@ export default function AdminPage() {
                             </div>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="font-bold text-black">{song.hindiTitle}</div>
-                            <div className="text-[11px] text-black/60">
-                              {song.englishTitle}
-                            </div>
+                            <div className="font-bold text-black">{song.englishTitle}</div>
                           </td>
                           <td className="py-3 px-4 font-medium text-black/80">
                             {song.artist}
@@ -680,9 +659,7 @@ export default function AdminPage() {
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
                               <button
-                                onClick={() =>
-                                  handleDeleteSong(song.id, song.hindiTitle || song.englishTitle)
-                                }
+                                onClick={() => handleDeleteSong(song.id, song.englishTitle)}
                                 className="p-2 hover:bg-red-50 text-red-500 hover:text-red-700 rounded-full transition-colors cursor-pointer"
                                 title="Delete song"
                               >
@@ -713,7 +690,7 @@ export default function AdminPage() {
                   onClick={() => setRequestFilter(filter)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold capitalize transition-all cursor-pointer ${
                     requestFilter === filter
-                      ? "bg-black text-[#faf8db]"
+                      ? "bg-black text-[#f4ead5]"
                       : "bg-white/60 text-black/70 hover:bg-white border border-black/10"
                   }`}
                 >
@@ -776,12 +753,11 @@ export default function AdminPage() {
                       <button
                         onClick={() =>
                           handleOpenAddModal({
-                            hindiTitle: req.songName,
                             englishTitle: req.songName,
                             artist: req.artist,
                           })
                         }
-                        className="bg-black text-[#faf8db] hover:bg-black/85 px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                        className="bg-black text-[#f4ead5] hover:bg-black/85 px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
                         title="Add this song to archive"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -828,7 +804,7 @@ export default function AdminPage() {
       {/* ========================================================================= */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#faf8db] w-full max-w-xl rounded-3xl border border-black/20 shadow-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
+          <div className="bg-[#f4ead5] w-full max-w-xl rounded-3xl border border-black/20 shadow-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6 pb-3 border-b border-black/15">
               <div>
                 <h2 className="text-lg sm:text-xl font-bold">
@@ -863,7 +839,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={handleFetchYoutubeMeta}
                   disabled={fetchingYt}
-                  className="bg-black text-[#faf8db] px-4 py-2 rounded-xl text-xs font-bold hover:bg-black/85 disabled:opacity-50 transition-all cursor-pointer shrink-0"
+                  className="bg-black text-[#f4ead5] px-4 py-2 rounded-xl text-xs font-bold hover:bg-black/85 disabled:opacity-50 transition-all cursor-pointer shrink-0"
                 >
                   {fetchingYt ? "Fetching..." : "Fetch Info"}
                 </button>
@@ -897,39 +873,21 @@ export default function AdminPage() {
                 </span>
               </div>
 
-              {/* Row 1: Hindi Title & English Title */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    हिंदी शीर्षक (Hindi Title) *
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="जैसे - क्या मुझे प्यार है"
-                    value={songForm.hindiTitle}
-                    onChange={(e) =>
-                      setSongForm({ ...songForm, hindiTitle: e.target.value })
-                    }
-                    className="w-full px-3 py-2 bg-white border border-black/20 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-black"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    English Title *
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Kya Mujhe Pyaar Hai"
-                    value={songForm.englishTitle}
-                    onChange={(e) =>
-                      setSongForm({ ...songForm, englishTitle: e.target.value })
-                    }
-                    className="w-full px-3 py-2 bg-white border border-black/20 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-black"
-                    required
-                  />
-                </div>
+              {/* Row 1: Song Title */}
+              <div>
+                <label className="block text-xs font-bold mb-1">
+                  Song Title *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Kya Mujhe Pyaar Hai"
+                  value={songForm.englishTitle}
+                  onChange={(e) =>
+                    setSongForm({ ...songForm, englishTitle: e.target.value })
+                  }
+                  className="w-full px-3 py-2 bg-white border border-black/20 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-black"
+                  required
+                />
               </div>
 
               {/* Row 2: Artist & YouTube Video ID */}
@@ -1042,7 +1000,7 @@ export default function AdminPage() {
                 <button
                   type="submit"
                   disabled={savingSong}
-                  className="bg-black text-[#faf8db] px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-black/85 disabled:opacity-50 shadow-md active:scale-95 transition-all cursor-pointer"
+                  className="bg-black text-[#f4ead5] px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-black/85 disabled:opacity-50 shadow-md active:scale-95 transition-all cursor-pointer"
                 >
                   {savingSong
                     ? "Saving..."
