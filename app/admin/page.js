@@ -365,7 +365,7 @@ export default function AdminPage() {
   // 1. Password Lock Screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#f4ead5] flex items-center justify-center p-4 font-sans text-black">
+      <div className="admin-page min-h-screen bg-[#f4ead5] flex items-center justify-center p-4 font-sans text-black">
         <div className="w-full max-w-md bg-white/80 backdrop-blur-md p-8 sm:p-10 rounded-3xl border border-black/15 shadow-xl text-center">
           <div className="flex justify-center mb-5">
             <Logo size={56} />
@@ -431,7 +431,7 @@ export default function AdminPage() {
 
   // 2. Authenticated Admin Dashboard
   return (
-    <div className="min-h-screen bg-[#f4ead5] text-black font-sans pb-24">
+    <div className="admin-page min-h-screen bg-[#f4ead5] text-black font-sans pb-24">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 bg-[#f4ead5]/90 backdrop-blur-md border-b border-black/10 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
