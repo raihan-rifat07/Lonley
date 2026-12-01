@@ -1,6 +1,7 @@
 import "./globals.css";
 import "goey-toast/styles.css";
 
+import Script from "next/script";
 import { PlayerProvider } from "@/context/PlayerContext";
 import FloatingPlayer from "@/components/FloatingPlayer";
 import CustomCursor from "@/components/CustomCursor";
@@ -55,6 +56,20 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://i.ytimg.com" />
         <link rel="preconnect" href="https://www.youtube.com" />
+        {/* Vendored vanilla libs (public/vendor/): sileo toasts + gooey search tabs */}
+        <link rel="stylesheet" href="/vendor/sileo/sileo-toast.css" />
+        <link
+          rel="stylesheet"
+          href="/vendor/gooey-search-tabs/gooey-search-tabs.css"
+        />
+        <Script
+          src="/vendor/sileo/sileo-toast.js"
+          strategy="beforeInteractive"
+        />
+        <Script
+          src="/vendor/gooey-search-tabs/gooey-search-tabs.js"
+          strategy="beforeInteractive"
+        />
       </head>
 
       <body className="min-h-full w-full bg-black text-white m-0 p-0">
