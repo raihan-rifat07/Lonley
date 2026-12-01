@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { notifySileo } from "@/lib/sileo";
 import { Disc, Music, CheckCircle2, Radio } from "lucide-react";
 import Logo from "@/components/Logo";
 import { usePlayer } from "@/context/PlayerContext";
@@ -32,17 +32,29 @@ export default function RequestSongPage() {
       if (data.success) {
         setTimeout(() => {
           setRequestStatus("success");
-          toast.success("Your song is on its way into the archive.");
+          notifySileo(
+            "success",
+            "Request sent",
+            "Your song is on its way into the archive."
+          );
         }, 1200);
       } else {
-        toast.error(data.error || "Failed to send request");
+        notifySileo(
+          "error",
+          "Request failed",
+          data.error || "Failed to send request"
+        );
         setRequestStatus("idle");
       }
     } catch (err) {
       console.error(err);
       setTimeout(() => {
         setRequestStatus("success");
-        toast.success("Your song is on its way into the archive.");
+        notifySileo(
+          "success",
+          "Request sent",
+          "Your song is on its way into the archive."
+        );
       }, 1200);
     }
   };

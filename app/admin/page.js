@@ -4,13 +4,12 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { gooeyToast } from "goey-toast";
 import Logo from "@/components/Logo";
+import AdminSearchTabs from "@/components/AdminSearchTabs";
 import {
-  Music,
   Plus,
   Trash2,
   Edit2,
   ExternalLink,
-  Search,
   CheckCircle,
   XCircle,
   Clock,
@@ -23,7 +22,6 @@ import {
   Unlock,
   Eye,
   Check,
-  Disc,
 } from "lucide-react";
 
 export default function AdminPage() {
@@ -526,6 +524,13 @@ export default function AdminPage() {
     }
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    // The search box filters the songs table only; clear it when leaving
+    // the songs tab so a stale query never greets the admin on return.
+    if (tab !== "songs") setSearchQuery("");
+  };
+
   // ==========================================
   // FILTERS
   // ==========================================
@@ -755,40 +760,17 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* TABS */}
+        {/* SEARCH + TABS (gooey) */}
 
-        <div className="flex items-center justify-between border-b border-black/15 pb-4 mb-6">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab("songs")}
-              className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === "songs"
-                  ? "bg-black text-[#f4ead5] shadow-md"
-                  : "bg-white/60 text-black/70 hover:bg-white hover:text-black border border-black/10"
-              }`}
-            >
-              <Music className="w-3.5 h-3.5" />
-              Songs Archive ({songs.length})
-            </button>
-
-            <button
-              onClick={() => setActiveTab("requests")}
-              className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 relative ${
-                activeTab === "requests"
-                  ? "bg-black text-[#f4ead5] shadow-md"
-                  : "bg-white/60 text-black/70 hover:bg-white hover:text-black border border-black/10"
-              }`}
-            >
-              <Disc className="w-3.5 h-3.5" />
-              Song Requests ({requests.length})
-
-              {pendingRequestsCount > 0 && (
-                <span className="bg-amber-500 text-black text-[10px] font-black px-1.5 py-0.2 rounded-full">
-                  {pendingRequestsCount}
-                </span>
-              )}
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-3 border-b border-black/15 pb-4 mb-6">
+          <AdminSearchTabs
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            songsCount={songs.length}
+            requestsCount={requests.length}
+          />
 
           {activeTab === "songs" && (
             <button
@@ -805,18 +787,6 @@ export default function AdminPage() {
 
         {activeTab === "songs" && (
           <div>
-            <div className="mb-4 relative">
-              <Search className="w-4 h-4 text-black/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-
-              <input
-                type="text"
-                placeholder="Search songs by title, artist, ID, or YouTube ID..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-white/80 border border-black/15 rounded-2xl text-xs sm:text-sm text-black placeholder:text-black/40 focus:outline-none focus:border-black transition-all shadow-sm"
-              />
-            </div>
-
             {loadingSongs ? (
               <div className="py-16 text-center text-black/50 font-medium">
                 <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-black/40" />
