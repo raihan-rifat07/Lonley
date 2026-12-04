@@ -1,34 +1,21 @@
 import { NextResponse } from "next/server";
-import crypto from "crypto";
+import {
+  isAdminConfigured,
+  generateAuthToken,
+  verifyAdminToken,
+  passwordsMatch,
+  getBearerToken,
+  notConfiguredResponse,
+  unauthorizedResponse,
+} from "@/lib/adminAuth";
 
 // Admin auth is fail-closed: both secrets must come from the environment.
 // There is intentionally no hardcoded fallback — the previous defaults
 // were public in this repo, so anyone could compute a valid admin token.
-function isAdminConfigured() {
-  return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_JWT_SECRET);
-}
-
-function getExpectedPassword() {
-  return process.env.ADMIN_PASSWORD;
-}
-
-function generateAuthToken(password) {
-  const secret = process.env.ADMIN_JWT_SECRET;
-  const hmac = crypto.createHmac("sha256", secret);
-  hmac.update(password + "_session_salt");
-  return hmac.digest("hex");
-}
-
-function notConfiguredResponse() {
-  return NextResponse.json(
-    {
-      success: false,
-      authenticated: false,
-      error: "Admin authentication is not configured.",
-    },
-    { status: 503 }
-  );
-}
+//
+// Tokens are expiring, random-session HMACs (see lib/adminAuth.js) and are
+// accepted ONLY via the `Authorization: Bearer` header. The old
+// deterministic token and `?token=` in the URL are no longer accepted.
 
 // POST: Authenticate Admin Password
 export async function POST(request) {
@@ -40,16 +27,20 @@ export async function POST(request) {
     const body = await request.json();
     const { password } = body;
 
-    const expectedPassword = getExpectedPassword();
+    const expectedPassword = process.env.ADMIN_PASSWORD;
 
-    if (!password || password.trim() !== expectedPassword.trim()) {
+    if (
+      !password ||
+      typeof password !== "string" ||
+      !passwordsMatch(password.trim(), expectedPassword.trim())
+    ) {
       return NextResponse.json(
         { success: false, error: "Invalid password. Access denied." },
         { status: 401 }
       );
     }
 
-    const token = generateAuthToken(expectedPassword);
+    const token = generateAuthToken();
 
     return NextResponse.json({
       success: true,
@@ -64,28 +55,31 @@ export async function POST(request) {
   }
 }
 
-// GET: Verify existing token session
+// GET: Verify existing token session (Bearer header only — no ?token=).
 export async function GET(request) {
   try {
     if (!isAdminConfigured()) {
       return notConfiguredResponse();
     }
 
-    const { searchParams } = new URL(request.url);
-    const token = searchParams.get("token") || request.headers.get("authorization")?.replace("Bearer ", "");
+    const token = getBearerToken(request);
 
     if (!token) {
-      return NextResponse.json({ success: false, authenticated: false }, { status: 401 });
+      return NextResponse.json(
+        { success: false, authenticated: false },
+        { status: 401 }
+      );
     }
 
-    const expectedToken = generateAuthToken(getExpectedPassword());
-
-    if (token === expectedToken) {
+    if (verifyAdminToken(token)) {
       return NextResponse.json({ success: true, authenticated: true });
     }
 
-    return NextResponse.json({ success: false, authenticated: false }, { status: 401 });
+    return unauthorizedResponse();
   } catch (error) {
-    return NextResponse.json({ success: false, authenticated: false }, { status: 500 });
+    return NextResponse.json(
+      { success: false, authenticated: false },
+      { status: 500 }
+    );
   }
 }

@@ -82,11 +82,30 @@ export default function AdminPage() {
   // AUTHENTICATION
   // ==========================================
 
+  // Admin token is sent ONLY as an Authorization: Bearer header — never in
+  // a URL query string (L-3: tokens in URLs leak into logs/history/Referer).
+  const getAdminToken = () =>
+    sessionStorage.getItem("bt_admin_token") || "";
+  const authHeaders = (extra = {}) => ({
+    ...extra,
+    Authorization: `Bearer ${getAdminToken()}`,
+  });
+
+  // A 401 from a mutation means the session expired (or was revoked):
+  // drop the token and send the admin back to the login screen.
+  const handleSessionExpired = () => {
+    sessionStorage.removeItem("bt_admin_token");
+    setIsAuthenticated(false);
+    showToast("Session expired", "error", "Please log in again.");
+  };
+
   useEffect(() => {
     const token = sessionStorage.getItem("bt_admin_token");
 
     if (token) {
-      fetch(`/api/admin/auth?token=${encodeURIComponent(token)}`)
+      fetch("/api/admin/auth", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
         .then((r) => r.json())
         .then((data) => {
           if (data.success && data.authenticated) {
@@ -363,11 +382,14 @@ export default function AdminPage() {
 
       const res = await fetch("/api/songs", {
         method,
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(payload),
       });
+
+      if (res.status === 401) {
+        handleSessionExpired();
+        return;
+      }
 
       const data = await res.json();
 
@@ -417,8 +439,13 @@ export default function AdminPage() {
     try {
       const res = await fetch(
         `/api/songs?id=${encodeURIComponent(id)}`,
-        { method: "DELETE" }
+        { method: "DELETE", headers: authHeaders() }
       );
+
+      if (res.status === 401) {
+        handleSessionExpired();
+        return;
+      }
 
       const data = await res.json();
 
@@ -453,11 +480,14 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/requests", {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ id, status }),
       });
+
+      if (res.status === 401) {
+        handleSessionExpired();
+        return;
+      }
 
       const data = await res.json();
 
@@ -496,8 +526,13 @@ export default function AdminPage() {
     try {
       const res = await fetch(
         `/api/requests?id=${encodeURIComponent(id)}`,
-        { method: "DELETE" }
+        { method: "DELETE", headers: authHeaders() }
       );
+
+      if (res.status === 401) {
+        handleSessionExpired();
+        return;
+      }
 
       const data = await res.json();
 
