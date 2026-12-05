@@ -56,14 +56,14 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://i.ytimg.com" />
         <link rel="preconnect" href="https://www.youtube.com" />
-        {/* Vendored vanilla libs (public/vendor/): sileo toasts + gooey search tabs */}
-        <link rel="stylesheet" href="/vendor/sileo/sileo-toast.css" />
+        {/* Vendored vanilla libs (public/vendor/): toast notifications + gooey search tabs */}
+        <link rel="stylesheet" href="/vendor/toast/toast.css" />
         <link
           rel="stylesheet"
           href="/vendor/gooey-search-tabs/gooey-search-tabs.css"
         />
         <Script
-          src="/vendor/sileo/sileo-toast.js"
+          src="/vendor/toast/toast.js"
           strategy="beforeInteractive"
         />
         <Script

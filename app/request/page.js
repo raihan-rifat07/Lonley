@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { notifySileo } from "@/lib/sileo";
+import { notifyToast } from "@/lib/toast";
 import { Disc, Music, CheckCircle2, Radio } from "lucide-react";
 import Logo from "@/components/Logo";
 import { usePlayer } from "@/context/PlayerContext";
@@ -32,14 +32,14 @@ export default function RequestSongPage() {
       if (data.success) {
         setTimeout(() => {
           setRequestStatus("success");
-          notifySileo(
+          notifyToast(
             "success",
             "Request sent",
             "Your song is on its way into the archive."
           );
         }, 1200);
       } else {
-        notifySileo(
+        notifyToast(
           "error",
           "Request failed",
           data.error || "Failed to send request"
@@ -50,7 +50,7 @@ export default function RequestSongPage() {
       console.error(err);
       setTimeout(() => {
         setRequestStatus("success");
-        notifySileo(
+        notifyToast(
           "success",
           "Request sent",
           "Your song is on its way into the archive."

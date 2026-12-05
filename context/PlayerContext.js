@@ -10,7 +10,7 @@ import React, {
 } from "react";
 
 import { SONGS_DATA } from "@/lib/songsData";
-import { notifySileo } from "@/lib/sileo";
+import { notifyToast } from "@/lib/toast";
 
 const PlayerContext = createContext(null);
 
@@ -150,7 +150,7 @@ export function PlayerProvider({ children }) {
       }
     } catch (error) {
       console.warn("Using fallback SONGS_DATA:", error);
-      notifySileo(
+      notifyToast(
         "warning",
         "Live archive unreachable",
         "Showing the saved collection while the live archive is down."
@@ -173,7 +173,7 @@ export function PlayerProvider({ children }) {
 
     if (!nextSong?.videoId) {
       console.warn("Song has no YouTube video ID.");
-      notifySileo(
+      notifyToast(
         "warning",
         "No audio for this song",
         `"${nextSong?.englishTitle || "This track"}" has no YouTube video yet.`
@@ -194,7 +194,7 @@ export function PlayerProvider({ children }) {
         isPlayingRef.current = true;
       } catch (error) {
         console.error("Error loading video:", error);
-        notifySileo(
+        notifyToast(
           "error",
           "Couldn't start playback",
           "The player failed to load this track. Try another song."
@@ -339,7 +339,7 @@ export function PlayerProvider({ children }) {
                 setIsPlaying(false);
                 isPlayingRef.current = false;
 
-                notifySileo(
+                notifyToast(
                   "error",
                   "Couldn't play this track",
                   "Skipping to the next song in the archive."
